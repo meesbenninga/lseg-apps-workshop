@@ -11,10 +11,11 @@ variables:
       Set with: export BUNDLE_VAR_suffix=mb   (PowerShell: $env:BUNDLE_VAR_suffix="mb")
 
 targets:
-  # Default target for the hands-on. Host comes from your CLI profile.
   dev:
     default: true
     mode: development
+    variables:
+      suffix: demo
 
   # Used by CI/CD (service principal). Not used in the hands-on.
   prod:
