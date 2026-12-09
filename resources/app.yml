@@ -10,3 +10,7 @@ resources:
           job:
             id: ${resources.jobs.train_model.id}
             permission: CAN_MANAGE_RUN
+      # Everyone in the workspace can open everyone's app (group review)
+      permissions:
+        - level: CAN_USE
+          group_name: users

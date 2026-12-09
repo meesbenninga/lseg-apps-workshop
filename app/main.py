@@ -86,6 +86,17 @@ def run_status(run_id: int):
     return body
 
 
+@app.get("/api/feature")
+def get_feature():
+    """Participant feature (app/feature.py). A broken feature never crashes the app."""
+    try:
+        import feature  # imported here so even a syntax error in feature.py can't stop the app starting
+        return feature.get_feature(ws(), JOB_ID)
+    except Exception as e:
+        return {"title": "Feature error", "description": f"{type(e).__name__}: {e}",
+                "columns": [], "rows": [], "chart": None}
+
+
 # Serve the prebuilt React app (must be registered after the /api routes)
 if STATIC_DIR.exists():
     app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")

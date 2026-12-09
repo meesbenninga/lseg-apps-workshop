@@ -20,6 +20,80 @@ function Chart({ points }) {
   );
 }
 
+function BarChart({ bars }) {
+  if (!bars?.length) return null;
+  const W = 640, H = 200, P = 30, LABEL = 18;
+  const max = Math.max(...bars.map((b) => b.value), 0) || 1;
+  const slot = (W - 2 * P) / bars.length;
+  const bw = Math.min(slot * 0.7, 60);
+  return (
+    <svg width={W} height={H} style={{ background: "#fafafa" }}>
+      {bars.map((b, i) => {
+        const h = Math.max(((H - 2 * P - LABEL) * Math.max(b.value, 0)) / max, 1);
+        const x = P + i * slot + (slot - bw) / 2;
+        const y = H - P - LABEL - h;
+        return (
+          <g key={i}>
+            <rect x={x} y={y} width={bw} height={h} fill="#077A9D" />
+            <text x={x + bw / 2} y={y - 4} fontSize="11" textAnchor="middle" fill="#333">{b.value}</text>
+            <text x={x + bw / 2} y={H - P} fontSize="11" textAnchor="middle" fill="#919191">{b.label}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+const cell = { borderBottom: "1px solid #eee", padding: "4px 8px", textAlign: "left" };
+
+function FeatureCard() {
+  const [feat, setFeat] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  async function load() {
+    setLoading(true);
+    try {
+      const r = await fetch("/api/feature");
+      setFeat(await r.json());
+    } catch (e) {
+      setFeat({ title: "Feature error", description: String(e) });
+    }
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  return (
+    <div style={box}>
+      <b>Your feature</b>{" "}
+      <button onClick={load} disabled={loading} style={{ marginLeft: 8 }}>
+        {loading ? "Loading…" : "Refresh"}
+      </button>
+      {feat && (
+        <div style={{ marginTop: 12 }}>
+          <h3 style={{ margin: "0 0 4px" }}>{feat.title}</h3>
+          {feat.description && <div style={{ color: "#555", marginBottom: 8 }}>{feat.description}</div>}
+          {feat.columns?.length > 0 && (
+            <table style={{ borderCollapse: "collapse", marginBottom: 12 }}>
+              <thead>
+                <tr>{feat.columns.map((c, i) => <th key={i} style={cell}>{c}</th>)}</tr>
+              </thead>
+              <tbody>
+                {(feat.rows || []).map((row, i) => (
+                  <tr key={i}>{row.map((v, j) => <td key={j} style={cell}>{String(v)}</td>)}</tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          <BarChart bars={feat.chart} />
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function App() {
   const [cfg, setCfg] = useState(null);
   const [run, setRun] = useState(null);
@@ -101,6 +175,8 @@ export default function App() {
         )}
         {error && <div style={{ color: "#FF3621" }}>{error}</div>}
       </div>
+
+      <FeatureCard />
     </div>
   );
 }

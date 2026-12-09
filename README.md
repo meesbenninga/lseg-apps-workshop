@@ -49,7 +49,25 @@ cd frontend && npm install && npm start             # http://localhost:5173
 # (Layer 2 locally: also set TRAIN_JOB_ID to the job id from `databricks bundle summary`)
 ```
 
-## 5. Clean up
+## 5. Add your own feature
+Every app has a "Your feature" card. It shows whatever `app/feature.py` returns,
+so you only edit that one Python file. No React, no npm, no new packages.
+```bash
+git checkout -b feature/<initials>
+# edit app/feature.py - e.g. with Copilot
+databricks bundle deploy
+databricks bundle run workshop_app
+# share your app URL in the chat
+```
+Ideas (one Copilot prompt each):
+- Show a table of 10 synthetic stocks with random returns and a bar chart of the top 5
+- Show which user is signed in and what time the app was started
+- Show the metrics of my most recent successful training run
+
+Use only the Python standard library and `databricks-sdk`. If your feature breaks,
+the card shows "Feature error" and the rest of the app keeps working.
+
+## 6. Clean up
 ```bash
 databricks bundle destroy
 ```
