@@ -1,0 +1,14 @@
+resources:
+  jobs:
+    train_model:
+      name: lseg-train-${var.suffix}
+      max_concurrent_runs: 3
+      tasks:
+        - task_key: train
+          # No cluster defined -> runs on serverless jobs compute
+          notebook_task:
+            notebook_path: ../notebooks/train_model.py
+            base_parameters:
+              n_days: "750"
+              n_assets: "40"
+              seed: "42"

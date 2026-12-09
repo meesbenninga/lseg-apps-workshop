@@ -1,1 +1,5 @@
 command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+env:
+  # Resolves to the job ID of the 'train-job' resource declared in resources/app.yml
+  - name: TRAIN_JOB_ID
+    valueFrom: train-job

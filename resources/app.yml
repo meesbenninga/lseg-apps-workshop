@@ -4,3 +4,9 @@ resources:
       name: lseg-app-${var.suffix}
       description: "LSEG Apps workshop - React + FastAPI on Databricks"
       source_code_path: ../app
+      resources:
+        - name: train-job
+          description: "Training job this app is allowed to trigger"
+          job:
+            id: ${resources.jobs.train_model.id}
+            permission: CAN_MANAGE_RUN
