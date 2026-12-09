@@ -1,0 +1,23 @@
+bundle:
+  name: lseg-apps-workshop
+
+include:
+  - resources/*.yml
+
+variables:
+  suffix:
+    description: >
+      Your initials - lowercase letters/digits only, max 8 characters.
+      Set with: export BUNDLE_VAR_suffix=mb   (PowerShell: $env:BUNDLE_VAR_suffix="mb")
+
+targets:
+  # Default target for the hands-on. Host comes from your CLI profile.
+  dev:
+    default: true
+    mode: development
+
+  # Used by CI/CD (service principal). Not used in the hands-on.
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}

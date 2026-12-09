@@ -1,0 +1,8 @@
+frontend/node_modules/
+.databricks/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+# NOTE: app/static/ is intentionally NOT ignored - it is the prebuilt frontend
+frontend/package-lock.json

@@ -1,0 +1,6 @@
+resources:
+  apps:
+    workshop_app:
+      name: lseg-app-${var.suffix}
+      description: "LSEG Apps workshop - React + FastAPI on Databricks"
+      source_code_path: ../app

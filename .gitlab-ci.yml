@@ -1,0 +1,28 @@
+# GitLab > Settings > CI/CD > Variables (masked + protected):
+#   DATABRICKS_HOST           e.g. https://adb-xxxx.azuredatabricks.net
+#   DATABRICKS_CLIENT_ID      service principal (OAuth M2M)
+#   DATABRICKS_CLIENT_SECRET  service principal secret
+# The frontend is prebuilt and committed, so CI needs no npm or pip.
+
+stages: [validate, deploy]
+
+image:
+  name: ghcr.io/databricks/cli:latest   # or LSEG's Artifactory mirror of this image
+  entrypoint: [""]
+
+variables:
+  BUNDLE_VAR_suffix: "ci"
+
+validate:
+  stage: validate
+  script:
+    - databricks bundle validate -t prod
+
+deploy_prod:
+  stage: deploy
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+  script:
+    - databricks bundle deploy -t prod
+    - databricks bundle run -t prod workshop_app
