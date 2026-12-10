@@ -15,52 +15,42 @@ get_feature(ws, job_id) must return a dict:
 ws     = a databricks.sdk WorkspaceClient, signed in as the app's service principal
 job_id = the training job wired to this app (None in layer 1)
 """
-from datetime import datetime, timezone
-from itertools import islice
+import random
+from datetime import date
+
+TICKERS = [
+    ("ACME", "Acme Corp"),
+    ("BLUE", "Bluewater Energy"),
+    ("CRWN", "Crown Financial"),
+    ("DLTA", "Delta Logistics"),
+    ("EMRL", "Emerald Health"),
+    ("FRGE", "Forge Industrials"),
+    ("GLXY", "Galaxy Media"),
+    ("HRZN", "Horizon Telecom"),
+    ("IONQ", "Ion Quantum"),
+    ("JADE", "Jade Retail"),
+]
 
 
 def get_feature(ws, job_id) -> dict:
-    # Default example: the last 5 runs of the training job
-    if not job_id:
-        return {
-            "title": "Last 5 training runs",
-            "description": "No training job is wired to this app yet. Check out layer-2 and redeploy.",
-            "columns": [],
-            "rows": [],
-            "chart": None,
-        }
-    try:
-        runs = list(islice(ws.jobs.list_runs(job_id=int(job_id), limit=5), 5))
-    except Exception as e:
-        return {
-            "title": "Last 5 training runs",
-            "description": f"Could not read the job's runs: {e}",
-            "columns": [],
-            "rows": [],
-            "chart": None,
-        }
+    # Synthetic data: 10 stocks with a random price and daily return (no real market data)
+    stocks = []
+    for ticker, name in TICKERS:
+        prev_close = round(random.uniform(20, 500), 2)
+        ret_pct = round(random.gauss(0, 2), 2)  # daily return in %, mean 0, sd 2
+        close = round(prev_close * (1 + ret_pct / 100), 2)
+        stocks.append((ticker, name, prev_close, close, ret_pct))
 
-    rows, chart = [], []
-    for r in runs:
-        started = (
-            datetime.fromtimestamp(r.start_time / 1000, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-            if r.start_time
-            else "-"
-        )
-        state = r.state.result_state.value if r.state and r.state.result_state else (
-            r.state.life_cycle_state.value if r.state and r.state.life_cycle_state else "-"
-        )
-        duration_ms = r.run_duration or r.execution_duration or 0
-        seconds = round(duration_ms / 1000, 1)
-        rows.append([r.run_id, started, state, seconds])
-        chart.append({"label": started[11:19], "value": seconds})
+    stocks.sort(key=lambda s: s[4], reverse=True)  # best return first
+
+    rows = [[t, n, pc, c, r] for t, n, pc, c, r in stocks]
+    chart = [{"label": t, "value": r} for t, _, _, _, r in stocks[:5]]
 
     return {
-        "title": "Last 5 training runs",
-        "description": "Run history of this app's training job. Click Train model, then Refresh."
-        if runs
-        else "No runs yet. Click Train model above, then Refresh.",
-        "columns": ["Run ID", "Started", "Result", "Duration (s)"],
+        "title": "Synthetic stocks: daily returns",
+        "description": f"10 synthetic stocks with random daily returns for {date.today().isoformat()}. "
+        "Chart shows the top 5 by return (%). Refresh to generate new values.",
+        "columns": ["Ticker", "Name", "Prev close", "Close", "Return (%)"],
         "rows": rows,
-        "chart": list(reversed(chart)) or None,  # oldest first
+        "chart": chart,
     }
