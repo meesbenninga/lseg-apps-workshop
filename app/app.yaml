@@ -3,3 +3,6 @@ env:
   # Resolves to the job ID of the 'train-job' resource declared in resources/app.yml
   - name: TRAIN_JOB_ID
     valueFrom: train-job
+  # Lakebase endpoint used to mint the OAuth token (PGHOST/PGUSER/... are injected by the 'lakebase' resource)
+  - name: LAKEBASE_ENDPOINT
+    value: projects/lseg-demo/branches/production/endpoints/primary

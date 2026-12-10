@@ -10,6 +10,12 @@ resources:
           job:
             id: ${resources.jobs.train_model.id}
             permission: CAN_MANAGE_RUN
+        - name: lakebase
+          description: "Lakebase Postgres database (synced prices + feedback table)"
+          postgres:
+            branch: projects/lseg-demo/branches/production
+            database: projects/lseg-demo/branches/production/databases/databricks-postgres
+            permission: CAN_CONNECT_AND_CREATE
       # Everyone in the workspace can open everyone's app (group review)
       permissions:
         - level: CAN_USE

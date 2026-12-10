@@ -97,6 +97,20 @@ def get_feature():
                 "columns": [], "rows": [], "chart": None}
 
 
+@app.get("/api/db/ping")
+def db_ping():
+    """Check the Lakebase connection from inside the app."""
+    try:
+        import db
+        n = db.query("SELECT count(*) AS n FROM lseg_demo.sync_price")[0]["n"]
+        feedback = db.query("SELECT count(*) AS n FROM public.prediction_feedback")[0]["n"]
+        return {"ok": True, "sync_price_rows": n, "prediction_feedback_rows": feedback,
+                "pg_user": os.environ.get("PGUSER"), "pg_host": os.environ.get("PGHOST")}
+    except Exception as e:
+        env = sorted(k for k in os.environ if k.startswith(("PG", "LAKEBASE")))
+        raise HTTPException(status_code=500, detail=f"{type(e).__name__}: {e} (env: {env})")
+
+
 # Serve the prebuilt React app (must be registered after the /api routes)
 if STATIC_DIR.exists():
     app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
