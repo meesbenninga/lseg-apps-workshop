@@ -15,6 +15,8 @@ targets:
   dev:
     default: true
     mode: development
+    variables:
+        suffix: demo
 
   # Used by CI/CD (service principal). Not used in the hands-on.
   prod:
